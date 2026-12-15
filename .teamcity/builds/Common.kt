@@ -26,6 +26,9 @@ val MAVEN_DEFAULT_ARGS = buildString {
   append(
       "-Dmaven.wagon.http.retryHandler.nonRetryableClasses=java.io.InterruptedIOException,java.net.UnknownHostException,java.net.ConnectException ")
 }
+
+val MAVEN_VERSION = MavenBuildStep.MavenVersion.Bundled_3_9()
+
 // Docker run arguments for build steps that run Testcontainers inside the build container (Docker
 // socket mounted). Pins the Testcontainers Docker host to the agent's IPv4 bridge gateway: when the
 // bridge network has IPv6 enabled, Testcontainers may otherwise pick the IPv6 gateway and put it
@@ -139,6 +142,7 @@ fun BuildSteps.runMaven(
 ): MavenBuildStep {
   val maven =
       this.maven {
+        mavenVersion = MAVEN_VERSION
         dockerImagePlatform = MavenBuildStep.ImagePlatform.Linux
         dockerImage = javaVersion.dockerImage
         dockerRunParameters =
@@ -167,8 +171,8 @@ fun BuildSteps.commitAndPush(
     this.name = name
     scriptContent =
         """
-          #!/bin/bash -eu              
-         
+          #!/bin/bash -eu
+
           git add $includeFiles
           git commit -m "$commitMessage"
           git push
